@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Tablero de Actividades</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0, transparent 55%),
+                  radial-gradient(circle at bottom right, #fee2e2 0, transparent 55%),
+                  #f9fafb;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px 6px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-weight: 800;
+      font-size: 20px;
+      color: #111827;
+      letter-spacing: 0.2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-pill {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 13px rgba(15, 23, 42, 0.18);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.1s;
+      background: #e5e7eb;
+      color: #111827;
+      user-select: none;
+    }
+
+    .btn-pill.primary { background: #4f46e5; color: #fff; }
+
+    .btn-pill:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(15, 23, 42, 0.24);
+    }
+
+    .btn-pill:active { transform: translateY(0px); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 28px 4px;
+      font-size: 13px;
+      color: #4b5563;
+      gap: 10px;
+    }
+
+    .filter-left,
+    .filter-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 12px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      font-size: 13px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .filter-group input { min-width: 210px; }
+
+    .panel-row {
+      padding: 6px 28px 6px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .summary-wrapper {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      font-size: 12px;
+      color: #374151;
+      overflow: hidden;
+    }
+
+    .summary-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .summary-table th {
+      border-bottom: 1px solid #e5e7eb;
+      font-weight: 700;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .summary-table tr:nth-child(even) td { background: #f9fafb; }
+
+    .summary-note {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #6b7280;
+      line-height: 1.3;
+    }
+
+    .kpi-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .chip {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    /* Quick tasks */
+    .quick-card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .quick-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .quick-title {
+      font-weight: 800;
+      font-size: 12px;
+      color: #111827;
+      letter-spacing: 0.3px;
+    }
+
+    .quick-subtitle {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-mini {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      background: #e5e7eb;
+      color: #111827;
+      font-weight: 650;
+      user-select: none;
+    }
+    .btn-mini.primary { background: #111827; color: #fff; }
+    .btn-mini:hover { filter: brightness(1.03); }
+
+    .quick-list {
+      display: grid;
+      gap: 8px;
+      max-height: 240px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .quick-item {
+      display: grid;
+      grid-template-columns: 20px 1fr 64px;
+      align-items: start;
+      gap: 8px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 3px 7px rgba(15, 23, 42, 0.10);
+    }
+
+    .quick-item input[type="checkbox"] { transform: translateY(2px); }
+
+    .quick-text {
+      font-size: 12px;
+      color: #111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .quick-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+
+    .quick-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .quick-del {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: #9ca3af;
+      font-size: 14px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quick-del:hover { background: #fee2e2; color: #b91c1c; }
+
+    /* Board */
+    .board-wrapper { padding: 4px 22px 24px; }
+
+    .board {
+      display: flex;
+      gap: 18px;
+      padding: 14px 10px 24px;
+      overflow-x: auto;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.15);
+    }
+
+    .column {
+      position: relative; /* for resizer */
+      flex: 0 0 230px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-right: 8px;
+    }
+
+    .column-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 2px;
+    }
+
+    .column-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #374151;
+    }
+
+    .column-count { font-size: 11px; color: #6b7280; }
+
+    .column-actions { display: flex; align-items: center; gap: 4px; }
+
+    .column-action-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.12s, color 0.12s;
+      user-select: none;
+    }
+
+    .column-action-btn:hover { background: #e5e7eb; color: #111827; }
+
+    .column-body {
+      flex: 1;
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 360px;
+      max-height: 560px;
+      overflow-y: auto;
+      transition: outline 0.18s, transform 0.18s, box-shadow 0.18s;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      background: #e5e7eb;
+    }
+
+    .column-body.over {
+      outline: 2px dashed #4f46e5;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.25);
+    }
+
+    .category-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6b7280;
+      margin: 4px 2px 4px;
+    }
+
+    .card {
+      position: relative;
+      padding: 8px 32px 8px 8px;
+      margin-bottom: 9px;
+      background: #ffffff;
+      border-radius: 12px;
+      cursor: grab;
+      font-size: 13px;
+      box-shadow: 0 3px 7px rgba(15, 23, 42, 0.12);
+      transition: box-shadow 0.12s, transform 0.12s;
+    }
+
+    .card:hover { transform: translateY(-1px); box-shadow: 0 5px 10px rgba(15, 23, 42, 0.18); }
+    .card.dragging { opacity: 0.6; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25); }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .priority-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .priority-high { background: #fee2e2; color: #b91c1c; }
+    .priority-medium { background: #e0f2fe; color: #1d4ed8; }
+    .priority-low { background: #ecfdf5; color: #15803d; }
+
+    .category-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .card-text { white-space: pre-wrap; color: #111827; }
+
+    .card-delete {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      font-size: 14px;
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: background 0.12s, color 0.12s;
+      user-select: none;
+    }
+
+    .card-delete:hover { background: #fee2e2; color: #b91c1c; }
+
+    .column-add-placeholder {
+      flex: 0 0 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      border: 2px dashed #c4b5fd;
+      color: #6d28d9;
+      font-size: 13px;
+      cursor: pointer;
+      background: rgba(237, 233, 254, 0.6);
+      user-select: none;
+    }
+
+    .column-add-placeholder:hover { background: rgba(237, 233, 254, 0.9); }
+
+    /* Column resizer */
+    .column-resizer {
+      position: absolute;
+      top: 32px;          /* below header */
+      right: -6px;
+      width: 12px;
+      height: calc(100% - 32px);
+      cursor: col-resize;
+      border-radius: 10px;
+      background: transparent;
+    }
+    .column-resizer:hover { background: rgba(79, 70, 229, 0.12); }
+    body.resizing, body.resizing * {
+      user-select: none !important;
+      cursor: col-resize !important;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px 16px;
+      width: 380px;
+      max-width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-title {
+      font-weight: 800;
+      margin-bottom: 10px;
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 3px;
+    }
+
+    .modal textarea,
+    .modal input,
+    .modal select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      padding: 8px 9px;
+      outline: none;
+      transition: border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .modal textarea {
+      resize: vertical;
+      min-height: 84px;
+      max-height: 240px;
+    }
+
+    .modal textarea:focus,
+    .modal input:focus,
+    .modal select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4);
+    }
+
+    .modal-field { margin-bottom: 10px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-cancel { background: #e5e7eb; color: #374151; }
+    .btn-primary { background: #4f46e5; color: white; font-weight: 700; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .filter-group input { min-width: 160px; }
+      .summary-wrapper { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .filter-bar { flex-direction: column; align-items: flex-start; }
+      .filter-left, .filter-right { width: 100%; }
+      .board { flex-direction: column; overflow-x: visible; }
+      .column, .column-add-placeholder { flex: 1 1 100% !important; }
+      .column-resizer { display: none; } /* resizing on mobile is annoying */
+      .panel-row { padding: 6px 14px; }
+      .filter-bar { padding: 6px 14px; }
+      .top-bar { padding: 16px 14px 6px; }
+      .board-wrapper { padding: 4px 10px 18px; }
+    }
+
+    @media (max-width: 480px) {
+      .filter-group input { min-width: 140px; }
+      .card { font-size: 12px; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #ffffff !important; }
+      .top-bar, .filter-bar, .column-add-placeholder,
+      .card-delete, .column-actions, .modal-backdrop,
+      #btnExport, #btnExportAll, #btnResetWidths, .quick-actions, #btnAddColumn, #btnAddTask,
+      .column-resizer {
+        display: none !important;
+      }
+      .panel-row { padding: 4px 10px; }
+      .board-wrapper { padding: 0 10px 10px; }
+      .board {
+        box-shadow: none;
+        background: #ffffff;
+        flex-wrap: wrap;
+      }
+      .column { flex: 1 1 45% !important; page-break-inside: avoid; }
+      .column-body { max-height: none; overflow: visible; box-shadow: none; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="app-title">Tablero de Actividades</div>
+    <div class="top-actions">
+      <button class="btn-pill" id="btnResetWidths" title="Restablecer anchos de columnas">Reset anchos</button>
+      <button class="btn-pill" id="btnAddColumn">+ Columna</button>
+      <button class="btn-pill primary" id="btnAddTask">+ Tarea</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-left">
+      <div class="filter-group">
+        <label for="roleFilter">Rol:</label>
+        <select id="roleFilter"></select>
+      </div>
+      <div class="filter-group">
+        <label for="priorityFilter">Prioridad:</label>
+        <select id="priorityFilter">
+          <option value="ALL">Todas</option>
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="categoryFilter">Categoría:</label>
+        <select id="categoryFilter"></select>
+      </div>
+    </div>
+    <div class="filter-right">
+      <div class="filter-group">
+        <label for="textFilter">Buscar:</label>
+        <input id="textFilter" type="text" placeholder="Texto en la actividad..." />
+      </div>
+      <button class="btn-pill" id="btnExportAll" title="Exportar tareas + rápidas a CSV">Exportar</button>
+      <button class="btn-pill" id="btnPrint" title="Imprimir (ajustado)">Imprimir</button>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="quick-card">
+      <div class="quick-header">
+        <div>
+          <div class="quick-title">Tareas rápidas del día</div>
+          <div class="quick-subtitle" id="quickSubtitle">Checklist diario por cumplimiento</div>
+        </div>
+        <div class="quick-actions">
+          <button class="btn-mini" id="btnAddQuick">+ Rápida</button>
+          <button class="btn-mini" id="btnResetQuickDay" title="Reiniciar checks del día">Reset día</button>
+          <button class="btn-mini primary" id="btnExportQuick" title="Exportar tareas rápidas a CSV">Exportar rápidas</button>
+        </div>
+      </div>
+      <div class="kpi-chips" id="quickKpis"></div>
+      <div class="quick-list" id="quickList"></div>
+      <div class="summary-note" style="margin-top:10px">
+        Consejo: usa esto para lo operativo del día a día (llamadas, validaciones, seguimiento). Se reinicia por fecha.
+      </div>
+    </div>
+
+    <div class="summary-wrapper">
+      <div class="summary-card">
+        <div class="summary-title">
+          <span>Resumen por categoría</span>
+          <div class="kpi-chips" id="kpiCats"></div>
+        </div>
+        <div id="summaryByCategory"></div>
+        <div class="summary-note">
+          Considera tareas visibles según filtros (rol, prioridad, categoría y búsqueda).
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-title">
+          <span>Resumen por rol / actividad</span>
+          <div class="kpi-chips" id="kpiRoles"></div>
+        </div>
+        <div id="summaryByRole"></div>
+        <div class="summary-note">
+          Incluye total de tareas visibles, distribución por prioridad y número de categorías distintas.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="board" id="board"></div>
+  </div>
+
+  <!-- Modal nueva / editar tarea -->
+  <div class="modal-backdrop" id="taskModalBackdrop">
+    <div class="modal">
+      <div class="modal-title" id="taskModalTitle">Nueva tarea</div>
+
+      <div class="modal-field">
+        <label for="taskColumnSelect">Columna</label>
+        <select id="taskColumnSelect"></select>
+      </div>
+
+      <div class="modal-field">
+        <label for="taskPriority">Prioridad</label>
+        <select id="taskPriority">
+          <option value="Alta">Alta</option>
+          <option value="Media" selected>Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label for="taskCategory">Categoría</label>
+        <input id="taskCategory" list="categoryOptions" placeholder="Ej: Operaciones, Reporte..." />
+        <datalist id="categoryOptions"></datalist>
+      </div>
+
+      <div class="modal-field">
+        <label for="taskText">Descripción</label>
+        <textarea id="taskText" placeholder="Escribe la tarea (puede tener varias líneas)"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <div class="modal-actions-left">
+          <button class="btn btn-danger" id="btnDeleteTask" style="display:none">Eliminar</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <button class="btn btn-cancel" id="btnCancelTask">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveTask">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal nueva columna -->
+  <div class="modal-backdrop" id="columnModalBackdrop">
+    <div class="modal">
+      <div class="modal-title">Nueva columna</div>
+
+      <div class="modal-field">
+        <label for="columnNameInput">Nombre de la columna</label>
+        <input id="columnNameInput" type="text" placeholder="Ej: SUPERVISOR, PROYECTOS, etc." />
+      </div>
+
+      <div class="modal-actions" style="justify-content:flex-end">
+        <button class="btn btn-cancel" id="btnCancelColumn">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveColumn">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal nueva tarea rápida -->
+  <div class="modal-backdrop" id="quickModalBackdrop">
+    <div class="modal">
+      <div class="modal-title" id="quickModalTitle">Nueva tarea rápida</div>
+
+      <div class="modal-field">
+        <label for="quickText">Descripción</label>
+        <textarea id="quickText" placeholder="Ej: Llamar a proveedor / Confirmar despacho / Revisar reporte..."></textarea>
+      </div>
+
+      <div class="modal-field">
+        <label for="quickTag">Etiqueta (opcional)</label>
+        <input id="quickTag" type="text" placeholder="Ej: Operaciones, Cliente, Urgente..." />
+      </div>
+
+      <div class="modal-actions">
+        <div class="modal-actions-left">
+          <button class="btn btn-danger" id="btnDeleteQuick" style="display:none">Eliminar</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <button class="btn btn-cancel" id="btnCancelQuick">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveQuick">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kanban_board_v9_full_resize_quick";
+
+    let state = {
+      columns: [],
+      cards: {},     // colId -> [ {id,texto,prioridad,categoria} ]
+      quick: {       // daily quick tasks
+        dateKey: "",
+        items: []    // {id, text, tag, done}
+      }
+    };
+
+    const defaultColumns = [
+      { id: "actividades",  title: "ACTIVIDADES",   color: "#e0f2fe", width: 230 },
+      { id: "planner_r",    title: "PLANNER R",     color: "#dcfce7", width: 230 },
+      { id: "planner_d",    title: "PLANNER D",     color: "#fef9c3", width: 230 },
+      { id: "monitor",      title: "MONITOR",       color: "#fee2e2", width: 230 },
+      { id: "planner_data", title: "PLANNER DATA",  color: "#ede9fe", width: 230 },
+      { id: "coord_harina", title: "COORD HARINA",  color: "#f5e7ff", width: 230 }
+    ];
+
+    const columnColors = [
+      "#e0f2fe", "#dcfce7", "#fef9c3",
+      "#fee2e2", "#ede9fe", "#f5e7ff",
+      "#ffedd5", "#d1fae5"
+    ];
+
+    const ROLE_ALL = "ALL";
+    const PRIORITY_ALL = "ALL";
+    const CATEGORY_ALL = "ALL";
+
+    let currentRoleFilter = ROLE_ALL;
+    let currentPriorityFilter = PRIORITY_ALL;
+    let currentCategoryFilter = CATEGORY_ALL;
+    let currentTextFilter = "";
+
+    let editingCardId = null;
+    let editingCardColId = null;
+
+    let editingQuickId = null;
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function initDefaultState() {
+      state.columns = JSON.parse(JSON.stringify(defaultColumns));
+      state.cards = {};
+      state.columns.forEach(col => {
+        state.cards[col.id] = [];
+      });
+      state.quick = { dateKey: todayKey(), items: [] };
+    }
+
+    function normalizeState() {
+      // Ensure base structure
+      if (!state.columns || !Array.isArray(state.columns)) state.columns = [];
+      if (!state.cards || typeof state.cards !== "object") state.cards = {};
+      if (!state.quick) state.quick = { dateKey: todayKey(), items: [] };
+      if (!Array.isArray(state.quick.items)) state.quick.items = [];
+      if (!state.quick.dateKey) state.quick.dateKey = todayKey();
+
+      // Migrate quick tasks daily reset
+      const tKey = todayKey();
+      if (state.quick.dateKey !== tKey) {
+        // Keep tasks but reset done flags (daily)
+        state.quick.dateKey = tKey;
+        state.quick.items = state.quick.items.map(it => ({...it, done: false}));
+      }
+
+      // Ensure all columns exist in cards and widths exist
+      state.columns.forEach(col => {
+        if (!state.cards[col.id]) state.cards[col.id] = [];
+        if (!col.width || typeof col.width !== "number") col.width = 230;
+        if (!col.color) col.color = "#e5e7eb";
+        if (!col.title) col.title = "COLUMNA";
+      });
+
+      // Normalize cards shape
+      Object.keys(state.cards).forEach(colId => {
+        state.cards[colId] = (state.cards[colId] || []).map(c => ({
+          id: c.id,
+          texto: c.texto || "",
+          prioridad: c.prioridad || "Media",
+          categoria: c.categoria || ""
+        }));
+      });
+
+      // Remove orphan card buckets not in columns
+      const validColIds = new Set(state.columns.map(c => c.id));
+      Object.keys(state.cards).forEach(colId => {
+        if (!validColIds.has(colId)) delete state.cards[colId];
+      });
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          // Backward compatible: allow v8-like structure
+          if (parsed && parsed.columns && Array.isArray(parsed.columns) && parsed.cards) {
+            state = {
+              columns: parsed.columns,
+              cards: parsed.cards,
+              quick: parsed.quick || { dateKey: todayKey(), items: [] }
+            };
+            normalizeState();
+            return;
+          }
+        } catch (e) {
+          console.warn("Error leyendo localStorage, se usará estado por defecto.", e);
+        }
+      }
+      initDefaultState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function createCardObject(texto, prioridad, categoria) {
+      return {
+        id: "card_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+        texto,
+        prioridad: prioridad || "Media",
+        categoria: categoria || ""
+      };
+    }
+
+    function createQuickObject(text, tag) {
+      return {
+        id: "q_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+        text: text || "",
+        tag: tag || "",
+        done: false
+      };
+    }
+
+    function getNextColor() {
+      const index = state.columns.length % columnColors.length;
+      return columnColors[index];
+    }
+
+    function priorityClass(prio) {
+      if (prio === "Alta") return "priority-high";
+      if (prio === "Baja") return "priority-low";
+      return "priority-medium";
+    }
+
+    function cardPassesFilters(card, colId) {
+      if (currentRoleFilter !== ROLE_ALL &&
+          colId !== currentRoleFilter &&
+          colId !== "actividades") {
+        return false;
+      }
+
+      if (currentPriorityFilter !== PRIORITY_ALL &&
+          card.prioridad !== currentPriorityFilter) {
+        return false;
+      }
+
+      const catName = (card.categoria && card.categoria.trim()) ? card.categoria.trim() : "Sin categoría";
+      if (currentCategoryFilter !== CATEGORY_ALL &&
+          catName !== currentCategoryFilter) {
+        return false;
+      }
+
+      if (currentTextFilter) {
+        const text = (card.texto || "").toLowerCase();
+        if (!text.includes(currentTextFilter)) return false;
+      }
+
+      return true;
+    }
+
+    function rebuildCardsFromDOM() {
+      const cardMap = {};
+      Object.keys(state.cards).forEach(colId => {
+        state.cards[colId].forEach(c => { cardMap[c.id] = c; });
+      });
+
+      const newCards = {};
+      state.columns.forEach(col => {
+        const colBody = document.querySelector(`.column-body[data-col-id="${col.id}"]`);
+        newCards[col.id] = [];
+        if (!colBody) return;
+
+        // Keep order from DOM (cards only)
+        const cardsEls = colBody.querySelectorAll(".card");
+        cardsEls.forEach(cardEl => {
+          const id = cardEl.dataset.cardId;
+          const existing = cardMap[id];
+          const texto = cardEl.querySelector(".card-text").textContent;
+          if (existing) {
+            existing.texto = texto;
+            newCards[col.id].push(existing);
+          } else {
+            newCards[col.id].push({ id, texto, prioridad: "Media", categoria: "" });
+          }
+        });
+      });
+
+      state.cards = newCards;
+      saveState();
+    }
+
+    // DOM refs
+    const boardEl = document.getElementById("board");
+    const roleFilterSelect = document.getElementById("roleFilter");
+    const priorityFilterSelect = document.getElementById("priorityFilter");
+    const categoryFilterSelect = document.getElementById("categoryFilter");
+    const textFilterInput = document.getElementById("textFilter");
+
+    const summaryByCategoryEl = document.getElementById("summaryByCategory");
+    const summaryByRoleEl = document.getElementById("summaryByRole");
+    const kpiCatsEl = document.getElementById("kpiCats");
+    const kpiRolesEl = document.getElementById("kpiRoles");
+
+    const quickListEl = document.getElementById("quickList");
+    const quickKpisEl = document.getElementById("quickKpis");
+    const quickSubtitleEl = document.getElementById("quickSubtitle");
+
+    function refreshRoleFilterOptions() {
+      roleFilterSelect.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = ROLE_ALL;
+      optAll.textContent = "Todos los roles";
+      roleFilterSelect.appendChild(optAll);
+
+      state.columns.forEach(col => {
+        const opt = document.createElement("option");
+        opt.value = col.id;
+        opt.textContent = col.title;
+        roleFilterSelect.appendChild(opt);
+      });
+
+      if (!state.columns.find(c => c.id === currentRoleFilter)) currentRoleFilter = ROLE_ALL;
+      roleFilterSelect.value = currentRoleFilter;
+    }
+
+    function refreshCategoryFilterOptions() {
+      const set = new Set();
+      Object.keys(state.cards).forEach(colId => {
+        state.cards[colId].forEach(c => {
+          const name = (c.categoria && c.categoria.trim()) ? c.categoria.trim() : "Sin categoría";
+          set.add(name);
+        });
+      });
+
+      categoryFilterSelect.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = CATEGORY_ALL;
+      optAll.textContent = "Todas";
+      categoryFilterSelect.appendChild(optAll);
+
+      Array.from(set).sort().forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        categoryFilterSelect.appendChild(opt);
+      });
+
+      if (!set.has(currentCategoryFilter)) currentCategoryFilter = CATEGORY_ALL;
+      categoryFilterSelect.value = currentCategoryFilter;
+    }
+
+    function moveColumn(colId, direction) {
+      const idx = state.columns.findIndex(c => c.id === colId);
+      if (idx === -1) return;
+      const newIdx = idx + direction;
+      if (newIdx < 0 || newIdx >= state.columns.length) return;
+
+      const tmp = state.columns[idx];
+      state.columns[idx] = state.columns[newIdx];
+      state.columns[newIdx] = tmp;
+
+      saveState();
+      refreshRoleFilterOptions();
+      renderBoard();
+    }
+
+    function deleteColumn(colId) {
+      const col = state.columns.find(c => c.id === colId);
+      if (!col) return;
+      if (col.id === "actividades") {
+        alert("La columna ACTIVIDADES no se puede eliminar.");
+        return;
+      }
+      if (!confirm(`¿Eliminar la columna "${col.title}" y todas sus tareas?`)) return;
+
+      state.columns = state.columns.filter(c => c.id !== colId);
+      delete state.cards[colId];
+
+      saveState();
+      refreshRoleFilterOptions();
+      refreshCategoryFilterOptions();
+      renderBoard();
+    }
+
+    // Column resize
+    function setupColumnResize(resizerEl, colId) {
+      let startX = 0;
+      let startW = 0;
+
+      const onMouseMove = (e) => {
+        const dx = e.clientX - startX;
+        const newW = Math.max(180, Math.min(520, startW + dx));
+        const col = state.columns.find(c => c.id === colId);
+        if (!col) return;
+
+        col.width = newW;
+        saveState();
+
+        const colEl = resizerEl.closest(".column");
+        if (colEl) colEl.style.flex = `0 0 ${newW}px`;
+      };
+
+      const onMouseUp = () => {
+        document.body.classList.remove("resizing");
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+      };
+
+      resizerEl.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        startX = e.clientX;
+        const col = state.columns.find(c => c.id === colId);
+        startW = (col && col.width) ? col.width : 230;
+
+        document.body.classList.add("resizing");
+        window.addEventListener("mousemove", onMouseMove);
+        window.addEventListener("mouseup", onMouseUp);
+      });
+    }
+
+    function resetAllWidths() {
+      state.columns.forEach(c => c.width = 230);
+      saveState();
+      renderBoard();
+    }
+
+    // Board render
+    function renderBoard() {
+      boardEl.innerHTML = "";
+
+      state.columns.forEach(col => {
+        const columnEl = document.createElement("div");
+        columnEl.className = "column";
+        columnEl.style.flex = `0 0 ${col.width || 230}px`;
+
+        const headerEl = document.createElement("div");
+        headerEl.className = "column-header";
+
+        const headerLeft = document.createElement("div");
+        headerLeft.className = "column-header-left";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "column-title";
+        titleEl.textContent = col.title;
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "column-body";
+        bodyEl.dataset.colId = col.id;
+        bodyEl.style.background = col.color || "#e5e7eb";
+
+        const allCards = state.cards[col.id] || [];
+        const visibleCards = allCards.filter(card => cardPassesFilters(card, col.id));
+
+        const countEl = document.createElement("div");
+        countEl.className = "column-count";
+        countEl.textContent = `${visibleCards.length} tarea${visibleCards.length === 1 ? "" : "s"}`;
+
+        headerLeft.appendChild(titleEl);
+        headerLeft.appendChild(countEl);
+
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "column-actions";
+
+        const leftBtn = document.createElement("button");
+        leftBtn.className = "column-action-btn";
+        leftBtn.title = "Mover columna a la izquierda";
+        leftBtn.innerHTML = "&larr;";
+        leftBtn.addEventListener("click", (e) => { e.stopPropagation(); moveColumn(col.id, -1); });
+
+        const rightBtn = document.createElement("button");
+        rightBtn.className = "column-action-btn";
+        rightBtn.title = "Mover columna a la derecha";
+        rightBtn.innerHTML = "&rarr;";
+        rightBtn.addEventListener("click", (e) => { e.stopPropagation(); moveColumn(col.id, 1); });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "column-action-btn";
+        delBtn.title = "Eliminar columna";
+        delBtn.innerHTML = "&times;";
+        delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteColumn(col.id); });
+
+        actionsEl.appendChild(leftBtn);
+        actionsEl.appendChild(rightBtn);
+        actionsEl.appendChild(delBtn);
+
+        headerEl.appendChild(headerLeft);
+        headerEl.appendChild(actionsEl);
+
+        // Category grouping
+        const categoriesOrder = [];
+        visibleCards.forEach(c => {
+          const name = (c.categoria && c.categoria.trim()) ? c.categoria.trim() : "Sin categoría";
+          if (!categoriesOrder.includes(name)) categoriesOrder.push(name);
+        });
+
+        categoriesOrder.forEach(catName => {
+          const header = document.createElement("div");
+          header.className = "category-header";
+          header.textContent = catName;
+          bodyEl.appendChild(header);
+
+          visibleCards
+            .filter(c => {
+              const name = (c.categoria && c.categoria.trim()) ? c.categoria.trim() : "Sin categoría";
+              return name === catName;
+            })
+            .forEach(card => {
+              const cardEl = createCardElement(card, col.id);
+              bodyEl.appendChild(cardEl);
+            });
+        });
+
+        columnEl.appendChild(headerEl);
+        columnEl.appendChild(bodyEl);
+
+        // Add resizer
+        const resizer = document.createElement("div");
+        resizer.className = "column-resizer";
+        resizer.title = "Arrastra para cambiar el ancho";
+        setupColumnResize(resizer, col.id);
+        columnEl.appendChild(resizer);
+
+        const isVisible = currentRoleFilter === ROLE_ALL || col.id === currentRoleFilter || col.id === "actividades";
+        columnEl.style.display = isVisible ? "flex" : "none";
+
+        boardEl.appendChild(columnEl);
+      });
+
+      const addColPlaceholder = document.createElement("div");
+      addColPlaceholder.className = "column-add-placeholder";
+      addColPlaceholder.textContent = "+ Añadir columna";
+      addColPlaceholder.addEventListener("click", openColumnModal);
+      boardEl.appendChild(addColPlaceholder);
+
+      setupColumnDnD();
+      renderSummaries();
+    }
+
+    function createCardElement(card, colId) {
+      const cardEl = document.createElement("div");
+      cardEl.className = "card";
+      cardEl.draggable = true;
+      cardEl.dataset.cardId = card.id;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+
+      const pill = document.createElement("div");
+      pill.className = "priority-pill " + priorityClass(card.prioridad);
+      pill.textContent = card.prioridad || "Media";
+
+      const catPill = document.createElement("div");
+      const catName = (card.categoria && card.categoria.trim()) ? card.categoria.trim() : "Sin categoría";
+      catPill.className = "category-pill";
+      catPill.textContent = catName;
+
+      meta.appendChild(pill);
+      meta.appendChild(catPill);
+
+      const textDiv = document.createElement("div");
+      textDiv.className = "card-text";
+      textDiv.textContent = card.texto;
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "card-delete";
+      delBtn.innerHTML = "&times;";
+      delBtn.title = "Eliminar tarea";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cardEl.remove();
+        rebuildCardsFromDOM();
+        renderBoard();
+      });
+
+      cardEl.appendChild(meta);
+      cardEl.appendChild(textDiv);
+      cardEl.appendChild(delBtn);
+
+      addCardDragEvents(cardEl);
+      addCardEditEvents(cardEl, colId);
+
+      return cardEl;
+    }
+
+    // Drag & drop
+    let draggingEl = null;
+
+    function addCardDragEvents(cardEl) {
+      cardEl.addEventListener("dragstart", () => {
+        draggingEl = cardEl;
+        cardEl.classList.add("dragging");
+      });
+
+      cardEl.addEventListener("dragend", () => {
+        cardEl.classList.remove("dragging");
+        draggingEl = null;
+        rebuildCardsFromDOM();
+        renderBoard();
+      });
+    }
+
+    function addCardEditEvents(cardEl, colId) {
+      cardEl.addEventListener("dblclick", () => {
+        const cardId = cardEl.dataset.cardId;
+        const columnId = cardEl.closest(".column-body").dataset.colId || colId;
+        const cardObj = (state.cards[columnId] || []).find(c => c.id === cardId);
+        if (!cardObj) return;
+
+        editingCardId = cardId;
+        editingCardColId = columnId;
+
+        openTaskModal(true, cardObj, columnId);
+      });
+    }
+
+    function getDragAfterElement(container, y) {
+      const draggableElements = [...container.querySelectorAll(".card:not(.dragging)")];
+      let closest = { offset: Number.NEGATIVE_INFINITY, element: null };
+
+      draggableElements.forEach(child => {
+        const box = child.getBoundingClientRect();
+        const offset = y - (box.top + box.height / 2);
+        if (offset < 0 && offset > closest.offset) closest = { offset, element: child };
+      });
+
+      return closest.element;
+    }
+
+    function setupColumnDnD() {
+      const columnsBodies = document.querySelectorAll(".column-body");
+
+      columnsBodies.forEach(col => {
+        col.addEventListener("dragover", e => {
+          e.preventDefault();
+          col.classList.add("over");
+          if (!draggingEl) return;
+
+          const afterElement = getDragAfterElement(col, e.clientY);
+          if (afterElement == null) col.appendChild(draggingEl);
+          else col.insertBefore(draggingEl, afterElement);
+        });
+
+        col.addEventListener("dragleave", () => col.classList.remove("over"));
+        col.addEventListener("drop", e => {
+          e.preventDefault();
+          col.classList.remove("over");
+        });
+      });
+    }
+
+    // Summaries
+    function renderSummaries() {
+      renderSummaryByCategory();
+      renderSummaryByRole();
+    }
+
+    function renderSummaryByCategory() {
+      const summary = {}; // cat -> {total, Alta, Media, Baja}
+      let total = 0;
+
+      state.columns.forEach(col => {
+        const cards = state.cards[col.id] || [];
+        cards.forEach(card => {
+          if (!cardPassesFilters(card, col.id)) return;
+          total++;
+
+          const catName = (card.categoria && card.categoria.trim()) ? card.categoria.trim() : "Sin categoría";
+          if (!summary[catName]) summary[catName] = { total: 0, Alta: 0, Media: 0, Baja: 0 };
+          summary[catName].total++;
+          summary[catName][card.prioridad || "Media"]++;
+        });
+      });
+
+      const catNames = Object.keys(summary).sort();
+
+      kpiCatsEl.innerHTML = `<span class="chip">Total visibles: ${total}</span>`;
+
+      if (!catNames.length) {
+        summaryByCategoryEl.innerHTML = "<div>No hay tareas que coincidan con los filtros actuales.</div>";
+        return;
+      }
+
+      let html = '<table class="summary-table"><thead><tr>' +
+                 '<th>Categoría</th><th>Total</th><th>Alta</th><th>Media</th><th>Baja</th>' +
+                 '</tr></thead><tbody>';
+
+      catNames.forEach(cat => {
+        const row = summary[cat];
+        html += `<tr>
+          <td>${escapeHtml(cat)}</td>
+          <td>${row.total}</td>
+          <td>${row.Alta}</td>
+          <td>${row.Media}</td>
+          <td>${row.Baja}</td>
+        </tr>`;
+      });
+
+      html += "</tbody></table>";
+      summaryByCategoryEl.innerHTML = html;
+    }
+
+    function renderSummaryByRole() {
+      const summary = {}; // roleTitle -> {total, Alta, Media, Baja, categorias:Set}
+      let total = 0;
+
+      state.columns.forEach(col => {
+        const cards = state.cards[col.id] || [];
+        cards.forEach(card => {
+          if (!cardPassesFilters(card, col.id)) return;
+          total++;
+
+          if (!summary[col.title]) summary[col.title] = { total: 0, Alta: 0, Media: 0, Baja: 0, categorias: new Set() };
+          const catName = (card.categoria && card.categoria.trim()) ? card.categoria.trim() : "Sin categoría";
+
+          summary[col.title].total++;
+          summary[col.title][card.prioridad || "Media"]++;
+          summary[col.title].categorias.add(catName);
+        });
+      });
+
+      const roles = Object.keys(summary).sort();
+      kpiRolesEl.innerHTML = `<span class="chip">Total visibles: ${total}</span>`;
+
+      if (!roles.length) {
+        summaryByRoleEl.innerHTML = "<div>No hay tareas que coincidan con los filtros actuales.</div>";
+        return;
+      }
+
+      let html = '<table class="summary-table"><thead><tr>' +
+                 '<th>Rol / Actividad</th><th>Total</th><th>Alta</th><th>Media</th><th>Baja</th><th># Categorías</th>' +
+                 '</tr></thead><tbody>';
+
+      roles.forEach(role => {
+        const row = summary[role];
+        html += `<tr>
+          <td>${escapeHtml(role)}</td>
+          <td>${row.total}</td>
+          <td>${row.Alta}</td>
+          <td>${row.Media}</td>
+          <td>${row.Baja}</td>
+          <td>${row.categorias.size}</td>
+        </tr>`;
+      });
+
+      html += "</tbody></table>";
+      summaryByRoleEl.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[m]);
+    }
+
+    // Quick tasks rendering
+    function renderQuick() {
+      quickSubtitleEl.textContent = `Checklist diario por cumplimiento (Fecha: ${state.quick.dateKey})`;
+
+      const total = state.quick.items.length;
+      const done = state.quick.items.filter(i => i.done).length;
+      const pending = total - done;
+
+      quickKpisEl.innerHTML = `
+        <span class="chip">Total: ${total}</span>
+        <span class="chip">Hechas: ${done}</span>
+        <span class="chip">Pendientes: ${pending}</span>
+      `;
+
+      quickListEl.innerHTML = "";
+      if (!total) {
+        const empty = document.createElement("div");
+        empty.style.color = "#6b7280";
+        empty.style.fontSize = "12px";
+        empty.textContent = "No hay tareas rápidas aún. Usa “+ Rápida”.";
+        quickListEl.appendChild(empty);
+        return;
+      }
+
+      state.quick.items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "quick-item";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!item.done;
+        cb.addEventListener("change", () => {
+          item.done = cb.checked;
+          saveState();
+          renderQuick();
+        });
+
+        const text = document.createElement("div");
+        text.className = "quick-text";
+        text.textContent = item.text;
+
+        // Double click to edit
+        row.addEventListener("dblclick", () => {
+          editingQuickId = item.id;
+          openQuickModal(true, item);
+        });
+
+        const badges = document.createElement("div");
+        badges.className = "quick-badges";
+
+        const tag = document.createElement("div");
+        tag.className = "quick-pill";
+        tag.textContent = item.tag ? item.tag : "Sin etiqueta";
+        badges.appendChild(tag);
+
+        const del = document.createElement("button");
+        del.className = "quick-del";
+        del.innerHTML = "&times;";
+        del.title = "Eliminar";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.quick.items = state.quick.items.filter(x => x.id !== item.id);
+          saveState();
+          renderQuick();
+        });
+        badges.appendChild(del);
+
+        row.appendChild(cb);
+        row.appendChild(text);
+        row.appendChild(badges);
+
+        quickListEl.appendChild(row);
+      });
+    }
+
+    function resetQuickDayChecks() {
+      state.quick.items = state.quick.items.map(it => ({...it, done:false}));
+      state.quick.dateKey = todayKey();
+      saveState();
+      renderQuick();
+    }
+
+    // Task modal
+    const taskModalBackdrop = document.getElementById("taskModalBackdrop");
+    const taskModalTitle = document.getElementById("taskModalTitle");
+    const taskText = document.getElementById("taskText");
+    const taskColumnSelect = document.getElementById("taskColumnSelect");
+    const taskPriority = document.getElementById("taskPriority");
+    const taskCategory = document.getElementById("taskCategory");
+    const categoryOptions = document.getElementById("categoryOptions");
+    const btnSaveTask = document.getElementById("btnSaveTask");
+    const btnCancelTask = document.getElementById("btnCancelTask");
+    const btnAddTask = document.getElementById("btnAddTask");
+    const btnDeleteTask = document.getElementById("btnDeleteTask");
+
+    function refreshTaskColumnOptions() {
+      taskColumnSelect.innerHTML = "";
+      state.columns.forEach(col => {
+        const opt = document.createElement("option");
+        opt.value = col.id;
+        opt.textContent = col.title;
+        taskColumnSelect.appendChild(opt);
+      });
+    }
+
+    function refreshCategorySuggestions() {
+      const set = new Set();
+      Object.keys(state.cards).forEach(colId => {
+        state.cards[colId].forEach(c => {
+          if (c.categoria && c.categoria.trim()) set.add(c.categoria.trim());
+        });
+      });
+      categoryOptions.innerHTML = "";
+      Array.from(set).sort().forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        categoryOptions.appendChild(opt);
+      });
+    }
+
+    function openTaskModal(isEdit = false, cardObj = null, colId = null) {
+      if (!state.columns.length) return;
+      refreshTaskColumnOptions();
+      refreshCategorySuggestions();
+
+      if (isEdit && cardObj) {
+        taskModalTitle.textContent = "Editar tarea";
+        taskText.value = cardObj.texto;
+        taskPriority.value = cardObj.prioridad || "Media";
+        taskCategory.value = cardObj.categoria || "";
+        taskColumnSelect.value = colId;
+        btnDeleteTask.style.display = "inline-block";
+      } else {
+        taskModalTitle.textContent = "Nueva tarea";
+        taskText.value = "";
+        taskPriority.value = "Media";
+        taskCategory.value = "";
+        taskColumnSelect.value = "actividades";
+        editingCardId = null;
+        editingCardColId = null;
+        btnDeleteTask.style.display = "none";
+      }
+
+      taskModalBackdrop.classList.add("show");
+      setTimeout(() => taskText.focus(), 10);
+    }
+
+    function closeTaskModal() {
+      taskModalBackdrop.classList.remove("show");
+      editingCardId = null;
+      editingCardColId = null;
+    }
+
+    btnAddTask.addEventListener("click", () => openTaskModal(false));
+    btnCancelTask.addEventListener("click", closeTaskModal);
+
+    btnDeleteTask.addEventListener("click", () => {
+      if (!editingCardId || !editingCardColId) return;
+      if (!confirm("¿Eliminar esta tarea?")) return;
+      state.cards[editingCardColId] = (state.cards[editingCardColId] || []).filter(c => c.id !== editingCardId);
+      saveState();
+      refreshCategoryFilterOptions();
+      renderBoard();
+      closeTaskModal();
+    });
+
+    btnSaveTask.addEventListener("click", () => {
+      const texto = taskText.value.trim();
+      const colId = taskColumnSelect.value;
+      const prioridad = taskPriority.value;
+      const categoria = taskCategory.value.trim();
+
+      if (!texto || !colId) return;
+
+      if (!editingCardId) {
+        const card = createCardObject(texto, prioridad, categoria);
+        if (!state.cards[colId]) state.cards[colId] = [];
+        state.cards[colId].push(card);
+      } else {
+        const fromColId = editingCardColId;
+        const cardArrFrom = state.cards[fromColId] || [];
+        const idx = cardArrFrom.findIndex(c => c.id === editingCardId);
+        if (idx !== -1) {
+          const cardObj = cardArrFrom[idx];
+          cardObj.texto = texto;
+          cardObj.prioridad = prioridad;
+          cardObj.categoria = categoria;
+
+          if (colId !== fromColId) {
+            cardArrFrom.splice(idx, 1);
+            if (!state.cards[colId]) state.cards[colId] = [];
+            state.cards[colId].push(cardObj);
+          }
+        }
+      }
+
+      saveState();
+      refreshCategoryFilterOptions();
+      renderBoard();
+      closeTaskModal();
+    });
+
+    taskModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === taskModalBackdrop) closeTaskModal();
+    });
+
+    // Column modal
+    const columnModalBackdrop = document.getElementById("columnModalBackdrop");
+    const columnNameInput = document.getElementById("columnNameInput");
+    const btnSaveColumn = document.getElementById("btnSaveColumn");
+    const btnCancelColumn = document.getElementById("btnCancelColumn");
+    const btnAddColumn = document.getElementById("btnAddColumn");
+
+    function openColumnModal() {
+      columnNameInput.value = "";
+      columnModalBackdrop.classList.add("show");
+      setTimeout(() => columnNameInput.focus(), 10);
+    }
+
+    function closeColumnModal() {
+      columnModalBackdrop.classList.remove("show");
+    }
+
+    btnAddColumn.addEventListener("click", openColumnModal);
+    btnCancelColumn.addEventListener("click", closeColumnModal);
+
+    btnSaveColumn.addEventListener("click", () => {
+      const name = columnNameInput.value.trim();
+      if (!name) return;
+
+      const idBase = name.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+      const uniqueId = idBase || ("col_" + Date.now());
+      const finalId = uniqueId + "_" + Math.floor(Math.random() * 1000);
+
+      const newColumn = { id: finalId, title: name.toUpperCase(), color: getNextColor(), width: 230 };
+      state.columns.push(newColumn);
+      state.cards[newColumn.id] = [];
+
+      saveState();
+      refreshRoleFilterOptions();
+      renderBoard();
+      closeColumnModal();
+    });
+
+    columnModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === columnModalBackdrop) closeColumnModal();
+    });
+
+    // Quick modal
+    const quickModalBackdrop = document.getElementById("quickModalBackdrop");
+    const quickModalTitle = document.getElementById("quickModalTitle");
+    const quickText = document.getElementById("quickText");
+    const quickTag = document.getElementById("quickTag");
+    const btnAddQuick = document.getElementById("btnAddQuick");
+    const btnCancelQuick = document.getElementById("btnCancelQuick");
+    const btnSaveQuick = document.getElementById("btnSaveQuick");
+    const btnDeleteQuick = document.getElementById("btnDeleteQuick");
+
+    function openQuickModal(isEdit=false, item=null) {
+      if (isEdit && item) {
+        quickModalTitle.textContent = "Editar tarea rápida";
+        quickText.value = item.text || "";
+        quickTag.value = item.tag || "";
+        btnDeleteQuick.style.display = "inline-block";
+      } else {
+        quickModalTitle.textContent = "Nueva tarea rápida";
+        quickText.value = "";
+        quickTag.value = "";
+        editingQuickId = null;
+        btnDeleteQuick.style.display = "none";
+      }
+
+      quickModalBackdrop.classList.add("show");
+      setTimeout(() => quickText.focus(), 10);
+    }
+
+    function closeQuickModal() {
+      quickModalBackdrop.classList.remove("show");
+      editingQuickId = null;
+    }
+
+    btnAddQuick.addEventListener("click", () => openQuickModal(false));
+    btnCancelQuick.addEventListener("click", closeQuickModal);
+
+    btnDeleteQuick.addEventListener("click", () => {
+      if (!editingQuickId) return;
+      if (!confirm("¿Eliminar esta tarea rápida?")) return;
+      state.quick.items = state.quick.items.filter(x => x.id !== editingQuickId);
+      saveState();
+      renderQuick();
+      closeQuickModal();
+    });
+
+    btnSaveQuick.addEventListener("click", () => {
+      const text = quickText.value.trim();
+      const tag = quickTag.value.trim();
+      if (!text) return;
+
+      if (!editingQuickId) {
+        state.quick.items.unshift(createQuickObject(text, tag));
+      } else {
+        const it = state.quick.items.find(x => x.id === editingQuickId);
+        if (it) { it.text = text; it.tag = tag; }
+      }
+
+      saveState();
+      renderQuick();
+      closeQuickModal();
+    });
+
+    quickModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === quickModalBackdrop) closeQuickModal();
+    });
+
+    document.getElementById("btnResetQuickDay").addEventListener("click", () => {
+      if (!confirm("¿Reiniciar los checks del día? (No borra las tareas rápidas)")) return;
+      resetQuickDayChecks();
+    });
+
+    // Filters
+    roleFilterSelect.addEventListener("change", () => { currentRoleFilter = roleFilterSelect.value; renderBoard(); });
+    priorityFilterSelect.addEventListener("change", () => { currentPriorityFilter = priorityFilterSelect.value; renderBoard(); });
+    categoryFilterSelect.addEventListener("change", () => { currentCategoryFilter = categoryFilterSelect.value; renderBoard(); });
+    textFilterInput.addEventListener("input", () => { currentTextFilter = textFilterInput.value.trim().toLowerCase(); renderBoard(); });
+
+    // Print
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    // Export helpers
+    function downloadCsv(filename, rows) {
+      const csvContent = rows.map(r => r.map(field => `"${String(field).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBoardCsv(filteredOnly=true) {
+      const rows = [];
+      rows.push(["Tipo", "Rol", "Categoría", "Prioridad", "Descripción", "Etiqueta", "Hecha", "Fecha"]);
+
+      // Board tasks
+      state.columns.forEach(col => {
+        const cards = state.cards[col.id] || [];
+        cards.forEach(card => {
+          if (filteredOnly && !cardPassesFilters(card, col.id)) return;
+          const catName = (card.categoria && card.categoria.trim()) ? card.categoria.trim() : "Sin categoría";
+          rows.push([
+            "TABLERO",
+            col.title,
+            catName,
+            card.prioridad || "Media",
+            (card.texto || "").replace(/\r?\n/g, " "),
+            "",
+            "",
+            state.quick.dateKey
+          ]);
+        });
+      });
+
+      // Quick tasks
+      state.quick.items.forEach(q => {
+        rows.push([
+          "RAPIDA",
+          "",
+          "",
+          "",
+          (q.text || "").replace(/\r?\n/g, " "),
+          q.tag || "",
+          q.done ? "SI" : "NO",
+          state.quick.dateKey
+        ]);
+      });
+
+      if (rows.length === 1) {
+        alert("No hay registros para exportar con los filtros actuales.");
+        return;
+      }
+      downloadCsv("tablero_export.csv", rows);
+    }
+
+    function exportQuickCsv() {
+      const rows = [];
+      rows.push(["Descripción", "Etiqueta", "Hecha", "Fecha"]);
+      state.quick.items.forEach(q => rows.push([
+        (q.text || "").replace(/\r?\n/g, " "),
+        q.tag || "",
+        q.done ? "SI" : "NO",
+        state.quick.dateKey
+      ]));
+      if (rows.length === 1) { alert("No hay tareas rápidas para exportar."); return; }
+      downloadCsv("tareas_rapidas.csv", rows);
+    }
+
+    document.getElementById("btnExportAll").addEventListener("click", () => exportBoardCsv(true));
+    document.getElementById("btnExportQuick").addEventListener("click", exportQuickCsv);
+
+    // Reset widths
+    document.getElementById("btnResetWidths").addEventListener("click", () => {
+      if (!confirm("¿Restablecer el ancho de todas las columnas a 230px?")) return;
+      resetAllWidths();
+    });
+
+    // Init
+    loadState();
+    normalizeState();
+    refreshRoleFilterOptions();
+    refreshCategoryFilterOptions();
+    renderQuick();
+    renderBoard();
+  </script>
+</body>
+</html>
